@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>SecureStudy — безопасный учебный сайт</title>
+<meta name="claude:search" content="Учебный сайт по безопасности: регистрация и вход с защищённым хранением пароля, двухфакторная аутентификация, калькулятор хэшей SHA-1, SHA-256, SHA-384 и SHA-512, справка о том, что такое SHA, и перевод текста в двоичный код и обратно. Аккаунты хранятся в самом браузере. Похоже на учебное демо по криптографии.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#eef1f4;--pn:#fff;--ink:#14202b;--mut:#566574;--ln:#cdd5dd;--ac:#0b6e69;--on:#fff;--bad:#b3261e;--ok:#1b7f3b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f161d;--pn:#16202a;--ink:#e4ebf1;--mut:#93a3b2;--ln:#2b3a48;--ac:#4cc9c0;--on:#06201e;--bad:#ff8a80;--ok:#6fdc8c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f161d;--pn:#16202a;--ink:#e4ebf1;--mut:#93a3b2;--ln:#2b3a48;--ac:#4cc9c0;--on:#06201e;--bad:#ff8a80;--ok:#6fdc8c}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pn);z-index:50}
+h2,h3{margin:0;line-height:1.25}
+button,input,textarea{font:inherit;color:inherit}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--pn);border-bottom:1px solid var(--ln)}
+header b{flex:1;font-size:1.1rem}
+#who{color:var(--mut);font-size:.85rem;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dots{font-size:1.5rem;line-height:1;padding:4px 12px}
+#menu{position:absolute;right:12px;top:100%;margin-top:4px;background:var(--pn);border:1px solid var(--ln);border-radius:8px;min-width:170px;padding:4px}
+#menu button{display:block;width:100%;text-align:left;border:0}
+main{max-width:640px;margin:0 auto;padding:16px}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:16px;margin-bottom:16px}
+.pn h2{font-size:1.15rem;margin-bottom:8px}
+label{display:block;font-size:.9rem;color:var(--mut);margin:12px 0 4px}
+input,textarea{width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--ln);border-radius:6px}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button{cursor:pointer;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:9px 14px}
+button:disabled{opacity:.5;cursor:wait}
+button.pr{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+button.dg{color:var(--bad);border-color:var(--bad);font-weight:600}
+.full{width:100%;margin-top:14px}
+.tabs{display:flex;margin:12px 0 4px;border-bottom:1px solid var(--ln)}
+.tabs button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
+.tabs .on{border-bottom-color:var(--ac);font-weight:600}
+.msg{min-height:1.4em;margin:10px 0 0;font-size:.9rem}
+.msg.e{color:var(--bad)}.msg.s{color:var(--ok)}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.row code{grid-column:1/-1;font:.78rem/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.row small{color:var(--mut)}
+details{margin-top:12px;border-top:1px solid var(--ln);padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+details p,details li{font-size:.92rem}
+.md{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.md>div{max-width:520px;margin:0 auto;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:16px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0 0;font-size:.92rem}
+dt{color:var(--mut)}dd{margin:0;word-break:break-word}
+.sec{border-top:1px solid var(--ln);margin-top:16px;padding-top:12px}
+.sec h3{font-size:1rem}
+.sec p.t{margin:4px 0 0;font-size:.92rem;color:var(--mut)}
+.sk{font:1rem ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px;border:1px dashed var(--ln)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<b>🔐 SecureStudy</b><span id="who"></span>
+<button id="dots" type="button" hidden aria-label="Меню" aria-haspopup="true" aria-expanded="false">⋮</button>
+<div id="menu" hidden><button id="mAcc" type="button">👤 Аккаунт</button><button id="mOut" type="button">🚪 Выйти</button></div>
+</header>
+<main>
+<section id="auth" class="pn">
+<h2>Добро пожаловать</h2>
+<p class="t" style="margin:4px 0 0;color:var(--mut);font-size:.92rem">Создайте аккаунт или войдите. Пароль нигде не хранится в открытом виде.</p>
+<div class="tabs"><button id="tL" type="button" class="on">Вход</button><button id="tR" type="button">Регистрация</button></div>
+<div id="fL">
+<label for="lu">Логин</label><input id="lu" autocomplete="username" maxlength="20">
+<label for="lp">Пароль</label><input id="lp" class="pw" type="password" autocomplete="current-password">
+<div id="lc" hidden><label for="lcode">Код из приложения-аутентификатора</label><input id="lcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+<button id="bL" type="button" class="pr full">Войти</button>
+</div>
+<div id="fR" hidden>
+<label for="ru">Логин (3–20 символов)</label><input id="ru" autocomplete="username" maxlength="20">
+<label for="rp">Пароль (8+ символов, заглавная буква, цифра и символ)</label><input id="rp" class="pw" type="password" autocomplete="new-password">
+<p id="rh" class="msg" style="margin-top:6px"></p>
+<label for="rp2">Повторите пароль</label><input id="rp2" class="pw" type="password" autocomplete="new-password">
+<button id="bR" type="button" class="pr full">Создать аккаунт</button>
+</div>
+<label style="display:flex;gap:8px;align-items:center"><input id="sp" type="checkbox" style="width:auto"> Показать пароль</label>
+<p id="am" class="msg" role="alert"></p>
+</section>
+
+<div id="app" hidden>
+<section class="pn">
+<h2>Хэширование SHA</h2>
+<label for="hin" style="margin-top:0">Введите текст — хэши появятся сразу</label>
+<textarea id="hin" placeholder="Например: привет"></textarea>
+<div id="hs"></div>
+<details>
+<summary>ℹ️ Что такое SHA?</summary>
+<p><b>SHA</b> (Secure Hash Algorithm) — семейство криптографических хэш-функций. Они превращают данные любой длины в короткий «отпечаток» фиксированной длины. Стандарты разработаны в США и утверждены институтом NIST.</p>
+<p><b>Свойства:</b></p>
+<ul>
+<li>один и тот же вход всегда даёт один и тот же хэш;</li>
+<li>по хэшу нельзя восстановить исходный текст — функция односторонняя;</li>
+<li>изменение одного символа полностью меняет хэш (лавинный эффект);</li>
+<li>почти невозможно найти два разных текста с одинаковым хэшем (коллизию).</li>
+</ul>
+<p><b>Версии:</b> SHA-1 (160 бит, 1995) — взломан, коллизии найдены в 2017 году, использовать нельзя. SHA-2 (SHA-224, 256, 384, 512; 2001) — сегодня надёжен и применяется повсюду. SHA-3 (2015) — новый стандарт на другой математической основе (Keccak).</p>
+<p><b>Где применяют:</b> проверка целостности файлов, цифровые подписи, сертификаты HTTPS, Git, биткоин (SHA-256), хранение паролей.</p>
+<p><b>Важно:</b> хэширование — это не шифрование. Шифрование обратимо с ключом, хэш — нет. Пароли нельзя хранить просто как SHA: нужны случайная соль и медленные алгоритмы (PBKDF2, bcrypt, Argon2). Поэтому вход на этом сайте использует PBKDF2 на основе SHA-256 со случайной солью.</p>
+</details>
+</section>
+
+<section class="pn">
+<h2>Текст ⇄ двоичный код</h2>
+<p class="t" style="margin:0;color:var(--mut);font-size:.92rem">Каждый символ превращается в байты UTF-8, а байт — в 8 бит. Кириллица занимает 16 бит.</p>
+<div class="tabs"><button id="m1" type="button" class="on">Текст → двоичный</button><button id="m2" type="button">Двоичный → текст</button></div>
+<label for="bin" id="bl">Текст</label>
+<textarea id="bin" placeholder="Например: привет"></textarea>
+<label for="bout">Результат</label>
+<textarea id="bout" readonly></textarea>
+<p id="be" class="msg" role="alert"></p>
+<button id="bcp" type="button">Копировать</button>
+</section>
+</div>
+</main>
+
+<div id="acc" class="md" hidden role="dialog" aria-modal="true" aria-labelledby="at"><div>
+<div style="display:flex;align-items:center;gap:8px"><h2 id="at" style="flex:1">👤 Аккаунт</h2><button id="ax" type="button" aria-label="Закрыть">✕</button></div>
+<dl id="ai"></dl>
+
+<div class="sec"><h3>Сменить пароль</h3>
+<label for="op">Текущий пароль</label><input id="op" type="password" autocomplete="current-password">
+<label for="np">Новый пароль (8+ символов, заглавная буква, цифра и символ)</label><input id="np" type="password" autocomplete="new-password">
+<p id="nh" class="msg" style="margin-top:6px"></p>
+<label for="np2">Повторите новый пароль</label><input id="np2" type="password" autocomplete="new-password">
+<button id="cpb" type="button" class="pr full">Сохранить пароль</button><p id="pm" class="msg" role="alert"></p></div>
+
+<div class="sec"><h3>Двухфакторная аутентификация (2FA)</h3>
+<p id="tf" class="t"></p>
+<div id="t1" hidden>
+<p class="t">1. В приложении-аутентификаторе (Google Authenticator, Microsoft Authenticator, Aegis) выберите «Ввести ключ вручную» и вставьте ключ:</p>
+<div id="ts" class="sk" style="margin-top:8px"></div>
+<button id="tcp" type="button" style="margin-top:8px">Копировать ключ</button>
+<label for="tc">2. Введите 6-значный код из приложения</label><input id="tc" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+</div>
+<div id="t2" hidden><label for="tp">Пароль для отключения 2FA</label><input id="tp" type="password" autocomplete="current-password"></div>
+<button id="tb" type="button" class="pr full"></button><p id="tm" class="msg" role="alert"></p></div>
+
+<div class="sec"><h3>Удалить аккаунт</h3>
+<p class="t">Аккаунт будет стёрт из этого браузера без возможности восстановления.</p>
+<label for="dp">Пароль для подтверждения</label><input id="dp" type="password" autocomplete="current-password">
+<button id="dbt" type="button" class="dg full">Удалить аккаунт навсегда</button><p id="dm" class="msg" role="alert"></p></div>
+</div></div>
+
+<script>
+'use strict';
+const enc=new TextEncoder(),ITER=210000,B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',BAD='Неверный пароль.';
+const mem={};
+const sg=k=>{try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return mem[k]??null};
+const ss=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}};
+const getDB=()=>{try{const d=JSON.parse(sg('ss_db')||'{}');return d&&typeof d==='object'?d:{}}catch(e){return{}}};
+const putDB=d=>ss('ss_db',JSON.stringify(d));
+const KEY=n=>'u_'+n.normalize('NFKC').trim().toLowerCase();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const eq=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0};
+const fmt=t=>t?new Date(t).toLocaleString('ru-RU'):'—';
+const say=(el,m,t)=>{el.textContent=m||'';el.className='msg '+(t||'')};
+const busy=on=>document.querySelectorAll('button.pr').forEach(b=>b.disabled=on);
+const run=fn=>async()=>{busy(true);try{await fn()}catch(e){console.error(e)}finally{busy(false)}};
+const ent=(el,fn)=>el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();fn()}});
+let cur=null,idle,pend=null,mode=1,hv=0;
+const me=()=>getDB()[cur];
+const need=p=>{const m=[];if(p.length<8)m.push('не меньше 8 символов');if(!/\p{Lu}/u.test(p))m.push('заглавная буква');if(!/\p{Ll}/u.test(p))m.push('строчная буква');if(!/\d/.test(p))m.push('цифра');if(!/[^\p{L}\d\s]/u.test(p))m.push('символ (например ! ? @ #)');return m};
+const hint=(el,p)=>{if(!p)return say(el,'');const m=need(p);m.length?say(el,'Слабый пароль. Нужно: '+m.join(', ')+'.','e'):say(el,'Пароль надёжный ✓','s')};
+
+/* криптография */
+const kdf=async(p,s,i)=>{const k=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:i},k,256))};
+const b32=a=>{let s='',o='';for(const x of a)s+=x.toString(2).padStart(8,'0');for(let i=0;i<s.length;i+=5)o+=B32[parseInt(s.slice(i,i+5).padEnd(5,'0'),2)];return o.match(/.{1,4}/g).join(' ')};
+async function totp(sec,c){const k=await crypto.subtle.importKey('raw',new Uint8Array(sec),{name:'HMAC',hash:'SHA-1'},false,['sign']);const v=new DataView(new ArrayBuffer(8));v.setUint32(4,c);const h=new Uint8Array(await crypto.subtle.sign('HMAC',k,v.buffer)),o=h[19]&15;return String((((h[o]&127)<<24)|(h[o+1]<<16)|(h[o+2]<<8)|h[o+3])%1e6).padStart(6,'0')}
+async function chk(sec,code){code=(code||'').trim();if(!/^\d{6}$/.test(code))return false;const c=Math.floor(Date.now()/3e4);for(const o of[-1,0,1])if(eq(await totp(sec,c+o),code))return true;return false}
+const fail=(d,u)=>{u.f=(u.f||0)+1;if(u.f>=5){u.k=Date.now()+3e4;u.f=0}putDB(d)};
+async function pwOK(d,u,pw){if(u.k>Date.now())return'Слишком много попыток. Подождите '+Math.ceil((u.k-Date.now())/1000)+' сек.';if(eq(await kdf(pw,unhex(u.s),u.i),u.h))return'';fail(d,u);return BAD}
+
+/* вход и регистрация */
+function show(t){fL.hidden=t!=='L';fR.hidden=t!=='R';tL.classList.toggle('on',t==='L');tR.classList.toggle('on',t==='R');say(am,'')}
+async function doLogin(){
+ const d=getDB(),k=KEY(lu.value),u=d[k],pw=lp.value;
+ if(!u){await kdf(pw,new Uint8Array(16),ITER);return say(am,'Неверный логин или пароль.','e')}
+ const m=await pwOK(d,u,pw);
+ if(m)return say(am,m===BAD?'Неверный логин или пароль.':m,'e');
+ if(u.tf){
+  if(lc.hidden){lc.hidden=false;lcode.focus();return say(am,'Пароль верный. Введите код из приложения-аутентификатора.','s')}
+  if(!await chk(u.tf,lcode.value)){fail(d,u);return say(am,'Неверный код.','e')}
+ }
+ u.f=0;u.l=Date.now();putDB(d);enter(k)}
+async function doReg(){
+ const n=ru.value.trim(),k=KEY(n),d=getDB(),p=rp.value;
+ if(!/^[\p{L}\d_.-]{3,20}$/u.test(n))return say(am,'Логин: 3–20 символов — буквы, цифры, _ . -','e');
+ if(d[k])return say(am,'Такой логин уже занят.','e');
+ const w=need(p);if(w.length)return say(am,'Слабый пароль. Нужно: '+w.join(', ')+'.','e');
+ if(p!==rp2.value)return say(am,'Пароли не совпадают.','e');
+ const s=crypto.getRandomValues(new Uint8Array(16)),t=Date.now();
+ d[k]={n,s:hex(s),i:ITER,h:await kdf(p,s,ITER),c:t,l:t,f:0,k:0,tf:null};
+ putDB(d);enter(k)}
+function enter(k){cur=k;try{sessionStorage.setItem('sess',k)}catch(e){}
+ auth.hidden=true;app.hidden=false;dots.hidden=false;who.textContent=me().n;
+ [lu,lp,lcode,ru,rp,rp2].forEach(e=>e.value='');lc.hidden=true;say(am,'');say(rh,'');bump();doHash()}
+function logout(m){cur=null;try{sessionStorage.removeItem('sess')}catch(e){}
+ clearTimeout(idle);closeAcc();menu.hidden=true;app.hidden=true;dots.hidden=true;who.textContent='';
+ hin.value=bin.value=bout.value='';auth.hidden=false;show('L');say(am,m,'s')}
+const bump=()=>{clearTimeout(idle);if(cur)idle=setTimeout(()=>logout('Сессия завершена: 5 минут без действий.'),3e5)};
+
+/* аккаунт */
+function info(){const u=me();ai.replaceChildren();
+ [['Логин',u.n],['Создан',fmt(u.c)],['Последний вход',fmt(u.l)],['Защита пароля','PBKDF2-SHA-256, '+u.i+' итераций, случайная соль 128 бит'],['2FA',u.tf?'включена':'выключена']].forEach(([a,b])=>{const t=document.createElement('dt'),e=document.createElement('dd');t.textContent=a;e.textContent=b;ai.append(t,e)})}
+function renderTf(){const on=!!me().tf;
+ tf.textContent=on?'Статус: включена ✓ При входе нужен код из приложения.':'Статус: выключена. Включите, чтобы при входе требовался код из приложения.';
+ t1.hidden=on||!pend;t2.hidden=!on;tb.textContent=on?'Отключить 2FA':pend?'Подтвердить и включить':'Включить 2FA'}
+function closeAcc(){acc.hidden=true;pend=null;[op,np,np2,tc,tp,dp].forEach(e=>e.value='');[pm,tm,dm,nh].forEach(e=>say(e,''))}
+mAcc.onclick=()=>{menu.hidden=true;dots.setAttribute('aria-expanded',false);info();renderTf();acc.hidden=false;ax.focus()};
+mOut.onclick=()=>logout('Вы вышли из аккаунта.');
+ax.onclick=closeAcc;
+cpb.onclick=run(async()=>{
+ const w=need(np.value);if(w.length)return say(pm,'Слабый пароль. Нужно: '+w.join(', ')+'.','e');
+ if(np.value!==np2.value)return say(pm,'Новые пароли не совпадают.','e');
+ const d=getDB(),u=d[cur],m=await pwOK(d,u,op.value);
+ if(m)return say(pm,m===BAD?'Текущий пароль неверный.':m,'e');
+ const s=crypto.getRandomValues(new Uint8Array(16));
+ u.s=hex(s);u.i=ITER;u.h=await kdf(np.value,s,ITER);u.f=0;putDB(d);
+ op.value=np.value=np2.value='';say(nh,'');say(pm,'Пароль изменён ✓','s');info()});
+tb.onclick=run(async()=>{
+ const d=getDB(),u=d[cur];
+ if(u.tf){const m=await pwOK(d,u,tp.value);if(m)return say(tm,m,'e');u.f=0;u.tf=null;putDB(d);tp.value='';say(tm,'2FA отключена.','s')}
+ else if(!pend){pend=crypto.getRandomValues(new Uint8Array(20));ts.textContent=b32(pend);say(tm,'')}
+ else{if(!await chk(pend,tc.value))return say(tm,'Неверный код. Проверьте время на телефоне.','e');u.tf=Array.from(pend);putDB(d);pend=null;tc.value='';say(tm,'2FA включена ✓ При следующем входе понадобится код.','s')}
+ renderTf();info()});
+tcp.onclick=()=>copy(ts.textContent.replace(/ /g,''),tcp);
+dbt.onclick=run(async()=>{const d=getDB(),u=d[cur],m=await pwOK(d,u,dp.value);if(m)return say(dm,m,'e');delete d[cur];putDB(d);logout('Аккаунт удалён.')});
+
+/* хэши */
+const ALG=[['SHA-1','160 бит, устарел'],['SHA-256','256 бит'],['SHA-384','384 бита'],['SHA-512','512 бит']],outs={};
+ALG.forEach(([a,n])=>{const r=document.createElement('div'),l=document.createElement('div'),c=document.createElement('code'),b=document.createElement('button');
+ r.className='row';l.innerHTML='<strong>'+a+'</strong> <small>'+n+'</small>';c.textContent='—';b.type='button';b.textContent='Копировать';
+ b.onclick=()=>copy(c.textContent==='—'?'':c.textContent,b);r.append(l,b,c);hs.append(r);outs[a]=c});
+async function doHash(){const t=++hv,v=hin.value;const r=await Promise.all(ALG.map(([a])=>v?crypto.subtle.digest(a,enc.encode(v)):null));if(t!==hv)return;ALG.forEach(([a],i)=>outs[a].textContent=r[i]?hex(r[i]):'—')}
+hin.oninput=doHash;
+
+/* текст ⇄ двоичный код */
+function conv(){say(be,'');const v=bin.value;
+ if(mode===1){bout.value=[...enc.encode(v)].map(x=>x.toString(2).padStart(8,'0')).join(' ');return}
+ const c=v.replace(/\s/g,'');bout.value='';
+ if(!c)return;
+ if(/[^01]/.test(c))return say(be,'Допустимы только символы 0 и 1.','e');
+ if(c.length%8)return say(be,'Число бит должно делиться на 8 (сейчас '+c.length+').','e');
+ try{bout.value=new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(c.match(/.{8}/g).map(x=>parseInt(x,2))))}catch(e){say(be,'Эти биты не образуют корректный UTF-8 текст.','e')}}
+function setMode(m){mode=m;m1.classList.toggle('on',m===1);m2.classList.toggle('on',m===2);
+ bl.textContent=m===1?'Текст':'Двоичный код (группы по 8 бит)';bin.placeholder=m===1?'Например: привет':'01110000 01110010';
+ if(bout.value)bin.value=bout.value;conv()}
+bin.oninput=conv;m1.onclick=()=>setMode(1);m2.onclick=()=>setMode(2);bcp.onclick=()=>copy(bout.value,bcp);
+
+/* общее */
+async function copy(t,b){if(!t)return;
+ try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy')}catch(_){}x.remove()}
+ const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent='Скопировано ✓';setTimeout(()=>b.textContent=o,1200)}
+tL.onclick=()=>show('L');tR.onclick=()=>show('R');
+rp.oninput=()=>hint(rh,rp.value);np.oninput=()=>hint(nh,np.value);
+sp.onchange=()=>document.querySelectorAll('.pw').forEach(e=>e.type=sp.checked?'text':'password');
+const L=run(doLogin),R=run(doReg);bL.onclick=L;bR.onclick=R;ent(fL,L);ent(fR,R);
+dots.onclick=e=>{e.stopPropagation();const o=menu.hidden;menu.hidden=!o;dots.setAttribute('aria-expanded',o)};
+addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)){menu.hidden=true;dots.setAttribute('aria-expanded',false)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;if(!acc.hidden)closeAcc()}});
+['click','keydown','touchstart','input'].forEach(e=>addEventListener(e,bump,{passive:true}));
+
+try{localStorage.setItem('ss_t','1');localStorage.removeItem('ss_t')}catch(e){say(am,'Память браузера недоступна: аккаунт сохранится только до закрытия страницы.','e')}
+(()=>{let s=null;try{s=sessionStorage.getItem('sess')}catch(e){}if(s&&getDB()[s])enter(s)})();
+</script>
+</body>
+</html>
